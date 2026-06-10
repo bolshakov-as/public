@@ -1,0 +1,5 @@
+# OS files
+.DS_Store
+
+# Local AI project context
+AI_CONTEXT.local.md

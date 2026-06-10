@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Accountant Break-Even Calculator - Australia 2025-2026</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #18202f;
+      --muted: #647083;
+      --line: #dfe5ef;
+      --accent: #2357d9;
+      --accent-soft: #e8efff;
+      --good: #0f7a3e;
+      --bad: #b42318;
+      --warn: #a15c00;
+      --shadow: 0 14px 35px rgba(22, 34, 51, 0.10);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(35, 87, 217, 0.12), transparent 30rem),
+        linear-gradient(180deg, #ffffff 0%, var(--bg) 30%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 34px 0 54px;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(35, 87, 217, 0.16);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(30px, 5vw, 50px);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      margin: 0 0 12px;
+    }
+
+    .lead {
+      max-width: 860px;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(223, 229, 239, 0.92);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 20px 22px 10px;
+    }
+
+    .card-header h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .card-header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .card-body {
+      padding: 16px 22px 22px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      color: #2c3749;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 13px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: rgba(35, 87, 217, 0.75);
+      box-shadow: 0 0 0 4px rgba(35, 87, 217, 0.12);
+    }
+
+    input[readonly] {
+      background: #f8fafc;
+      color: var(--muted);
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    details {
+      grid-column: 1 / -1;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fbfcff;
+      margin-top: 4px;
+    }
+
+    summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 14px;
+      color: #263246;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details[open] summary {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .advanced-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 14px;
+    }
+
+    .result-hero {
+      background: linear-gradient(135deg, #1d46b3 0%, #2e6bf2 100%);
+      color: #fff;
+      padding: 22px;
+      border-radius: 18px;
+      margin-bottom: 16px;
+    }
+
+    .result-hero .label {
+      opacity: 0.86;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .result-hero .amount {
+      font-size: clamp(36px, 7vw, 56px);
+      line-height: 1;
+      letter-spacing: -0.055em;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .result-hero .sub {
+      opacity: 0.9;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .metric .name {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.045em;
+      margin-bottom: 6px;
+    }
+
+    .metric .value {
+      font-size: 20px;
+      font-weight: 850;
+      letter-spacing: -0.025em;
+    }
+
+    .own-tax {
+      margin-top: 18px;
+      border-top: 1px solid var(--line);
+      padding-top: 18px;
+    }
+
+    .own-tax h3 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .verdict {
+      margin-top: 14px;
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .verdict.good {
+      border-color: rgba(15, 122, 62, 0.25);
+      background: rgba(15, 122, 62, 0.08);
+    }
+
+    .verdict.bad {
+      border-color: rgba(180, 35, 24, 0.25);
+      background: rgba(180, 35, 24, 0.07);
+    }
+
+    .verdict.neutral {
+      border-color: rgba(161, 92, 0, 0.25);
+      background: rgba(161, 92, 0, 0.07);
+    }
+
+    .verdict .big {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      margin-bottom: 6px;
+    }
+
+    .verdict.good .big {
+      color: var(--good);
+    }
+
+    .verdict.bad .big {
+      color: var(--bad);
+    }
+
+    .verdict.neutral .big {
+      color: var(--warn);
+    }
+
+    .verdict p {
+      margin: 0;
+      color: #39465a;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .formula {
+      margin-top: 16px;
+      background: #111827;
+      color: #e5e7eb;
+      border-radius: 16px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    .notes {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .notes strong {
+      color: #324057;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 8px 10px;
+      color: #435168;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .footer-card {
+      margin-top: 20px;
+      padding: 18px 20px;
+      border-radius: var(--radius);
+      border: 1px dashed #c7d2e4;
+      background: rgba(255, 255, 255, 0.68);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(35, 87, 217, 0.18);
+    }
+
+    button.secondary {
+      background: #eef2f7;
+      color: #253248;
+      box-shadow: none;
+      border: 1px solid var(--line);
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .page {
+        width: min(100% - 20px, 1180px);
+        padding-top: 22px;
+      }
+
+      .form-grid, .advanced-grid, .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .card-header, .card-body {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .result-hero {
+        padding: 18px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .card, .footer-card {
+        box-shadow: none;
+      }
+
+      button {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="eyebrow">Australia tax return 2025-2026 · cash-flow estimate</div>
+      <h1>Calculator: when an accountant pays for itself through delayed tax payment</h1>
+      <p class="lead">
+        This model estimates the <strong>tax payable amount</strong> needed for interest earned on temporarily retained cash to cover the accountant fee.
+        All inputs can be changed; the calculation updates automatically.
+      </p>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <div class="card-header">
+          <h2>Inputs</h2>
+          <p>The default scenario assumes a 200 AUD accountant fee, a 4% deposit rate, and an approximately 196-day deferral.</p>
+        </div>
+
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field full">
+              <label for="preset">Date scenario</label>
+              <select id="preset">
+                <option value="june">Self-lodge to tax agent, payment around June 2027</option>
+                <option value="march">Tax agent lodges earlier, payment around March 2027</option>
+                <option value="april">Tax agent lodges mid-period, payment around April 2027</option>
+                <option value="custom">Custom dates</option>
+              </select>
+              <div class="hint">Preset dates are already moved to the next business day where the original date falls on a weekend.</div>
+            </div>
+
+            <div class="field">
+              <label for="accountantFee">Accountant fee, AUD</label>
+              <input id="accountantFee" type="number" min="0" step="10" value="200" />
+            </div>
+
+            <div class="field">
+              <label for="interestRate">Deposit rate, % per year</label>
+              <input id="interestRate" type="number" min="0" step="0.01" value="4" />
+            </div>
+
+            <div class="field">
+              <label for="selfDate">Payment date without accountant</label>
+              <input id="selfDate" type="date" value="2026-11-23" />
+            </div>
+
+            <div class="field">
+              <label for="agentDate">Payment date through accountant</label>
+              <input id="agentDate" type="date" value="2027-06-07" />
+            </div>
+
+            <div class="field">
+              <label for="interestMethod">Interest calculation method</label>
+              <select id="interestMethod">
+                <option value="simple">Simple interest</option>
+                <option value="daily">Daily compounding</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="dayBasis">Days in year for calculation</label>
+              <input id="dayBasis" type="number" min="1" step="1" value="365" />
+            </div>
+
+            <details>
+              <summary>Additional after-tax inputs</summary>
+              <div class="advanced-grid">
+                <div class="field">
+                  <label for="interestTaxRate">Tax on interest, %</label>
+                  <input id="interestTaxRate" type="number" min="0" max="100" step="0.1" value="0" />
+                  <div class="hint">Deposit interest is usually assessable income. Enter your marginal tax rate if you want an after-tax estimate.</div>
+                </div>
+
+                <div class="field">
+                  <label for="deductionRate">Tax benefit from accountant deduction, %</label>
+                  <input id="deductionRate" type="number" min="0" max="100" step="0.1" value="0" />
+                  <div class="hint">For example, if the cost of managing tax affairs reduces tax at your marginal rate, enter that rate.</div>
+                </div>
+
+                <div class="field">
+                  <label for="extraSavings">Extra tax savings from accountant, AUD</label>
+                  <input id="extraSavings" type="number" step="10" value="0" />
+                  <div class="hint">Optional: additional deductions or offsets the accountant can realistically help find. Leave at 0 for a pure deferral estimate.</div>
+                </div>
+
+                <div class="field">
+                  <label for="extraCosts">Extra costs, AUD</label>
+                  <input id="extraCosts" type="number" step="10" value="0" />
+                  <div class="hint">For example, additional fees or expenses. Usually 0.</div>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div class="buttons">
+            <button id="resetBtn" type="button" class="secondary">Reset to default scenario</button>
+            <button id="copyBtn" type="button">Copy result</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card">
+        <div class="card-header">
+          <h2>Result</h2>
+          <p>Minimum tax payable amount where the accountant breaks even.</p>
+        </div>
+
+        <div class="card-body">
+          <div class="result-hero">
+            <div class="label">Tax payable break-even point</div>
+            <div class="amount" id="breakevenTax">$0</div>
+            <div class="sub" id="breakevenSub">-</div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <div class="name">Deferred days</div>
+              <div class="value" id="deferDays">-</div>
+            </div>
+            <div class="metric">
+              <div class="name">Effective period rate</div>
+              <div class="value" id="periodRate">-</div>
+            </div>
+            <div class="metric">
+              <div class="name">Net accountant cost</div>
+              <div class="value" id="netAccountantCost">-</div>
+            </div>
+            <div class="metric">
+              <div class="name">Return on 10,000 AUD tax</div>
+              <div class="value" id="tenKBenefit">-</div>
+            </div>
+          </div>
+
+          <section class="own-tax">
+            <h3>Check your own tax payable</h3>
+            <div class="field">
+              <label for="ownTax">My estimated tax payable, AUD</label>
+              <input id="ownTax" type="number" min="0" step="100" value="10000" />
+              <div class="hint">This is the amount payable after PAYG withholding, credits, and offsets, not your total annual income tax.</div>
+            </div>
+
+            <div id="verdict" class="verdict neutral">
+              <div class="big" id="ownNetEffect">-</div>
+              <p id="ownNetText">Enter your tax payable amount.</p>
+            </div>
+          </section>
+
+          <div class="formula" id="formulaBox"></div>
+
+          <div class="pill-row">
+            <div class="pill" id="grossInterestPill">Gross interest: -</div>
+            <div class="pill" id="interestTaxPill">Tax on interest: -</div>
+            <div class="pill" id="deductionPill">Deduction benefit: -</div>
+          </div>
+
+          <div class="notes">
+            <strong>What is calculated:</strong> benefit = interest on the tax payable amount during the deferral period minus the accountant fee.
+            Additional after-tax inputs can be left at zero to get a pure cash-flow estimate.
+            This is an estimate, not tax advice.
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <div class="footer-card">
+      <strong>Logic:</strong>
+      if tax must be paid earlier without an accountant and later through a registered tax agent, the cash can temporarily stay in a deposit account.
+      The calculator finds the tax payable amount where interest during the deferral period equals the net accountant cost.
+      The higher the deposit rate and the longer the deferral, the lower the break-even point.
+    </div>
+  </main>
+
+  <script>
+    const presets = {
+      june: {
+        selfDate: "2026-11-23",
+        agentDate: "2027-06-07"
+      },
+      march: {
+        selfDate: "2026-11-23",
+        agentDate: "2027-03-22"
+      },
+      april: {
+        selfDate: "2026-11-23",
+        agentDate: "2027-04-21"
+      },
+      custom: null
+    };
+
+    const ids = [
+      "preset",
+      "accountantFee",
+      "interestRate",
+      "selfDate",
+      "agentDate",
+      "interestMethod",
+      "dayBasis",
+      "interestTaxRate",
+      "deductionRate",
+      "extraSavings",
+      "extraCosts",
+      "ownTax"
+    ];
+
+    const $ = (id) => document.getElementById(id);
+
+    const moneyFormatter = new Intl.NumberFormat("en-AU", {
+      style: "currency",
+      currency: "AUD",
+      maximumFractionDigits: 0
+    });
+
+    const moneyFormatterCents = new Intl.NumberFormat("en-AU", {
+      style: "currency",
+      currency: "AUD",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    function n(id) {
+      const raw = String($(id).value ?? "").replace(",", ".").replace(/\s/g, "");
+      const value = Number(raw);
+      return Number.isFinite(value) ? value : 0;
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function parseDate(value) {
+      if (!value) return null;
+      const parts = value.split("-").map(Number);
+      if (parts.length !== 3 || parts.some((x) => !Number.isFinite(x))) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function daysBetween(startValue, endValue) {
+      const start = parseDate(startValue);
+      const end = parseDate(endValue);
+      if (!start || !end) return 0;
+      return Math.round((end - start) / 86400000);
+    }
+
+    function periodFactor(annualRate, days, basis, method) {
+      const r = Math.max(annualRate, 0) / 100;
+      const safeBasis = Math.max(basis, 1);
+      if (days <= 0 || r <= 0) return 0;
+
+      if (method === "daily") {
+        return Math.pow(1 + r / safeBasis, days) - 1;
+      }
+
+      return r * days / safeBasis;
+    }
+
+    function formatPercent(value) {
+      return `${(value * 100).toFixed(3)}%`;
+    }
+
+    function calculate() {
+      const fee = Math.max(n("accountantFee"), 0);
+      const annualRate = Math.max(n("interestRate"), 0);
+      const dayBasis = Math.max(n("dayBasis"), 1);
+      const days = daysBetween($("selfDate").value, $("agentDate").value);
+      const method = $("interestMethod").value;
+
+      const interestTaxRate = clamp(n("interestTaxRate") / 100, 0, 1);
+      const deductionRate = clamp(n("deductionRate") / 100, 0, 1);
+      const extraSavings = n("extraSavings");
+      const extraCosts = n("extraCosts");
+      const ownTax = Math.max(n("ownTax"), 0);
+
+      const grossFactor = periodFactor(annualRate, days, dayBasis, method);
+      const afterTaxInterestFactor = grossFactor * (1 - interestTaxRate);
+
+      const deductionBenefit = fee * deductionRate;
+      const netAccountantCost = fee - deductionBenefit + extraCosts - extraSavings;
+
+      let breakeven = Infinity;
+      if (netAccountantCost <= 0) {
+        breakeven = 0;
+      } else if (afterTaxInterestFactor > 0) {
+        breakeven = netAccountantCost / afterTaxInterestFactor;
+      }
+
+      const ownGrossInterest = ownTax * grossFactor;
+      const ownInterestTax = ownGrossInterest * interestTaxRate;
+      const ownNetInterest = ownGrossInterest - ownInterestTax;
+      const ownNetEffect = ownNetInterest - netAccountantCost;
+
+      const tenKGrossInterest = 10000 * grossFactor;
+      const tenKNetInterest = tenKGrossInterest * (1 - interestTaxRate);
+
+      $("deferDays").textContent = `${days} days`;
+      $("periodRate").textContent = formatPercent(afterTaxInterestFactor);
+      $("netAccountantCost").textContent = moneyFormatterCents.format(netAccountantCost);
+      $("tenKBenefit").textContent = moneyFormatterCents.format(tenKNetInterest);
+
+      $("grossInterestPill").textContent = `Gross interest: ${moneyFormatterCents.format(ownGrossInterest)}`;
+      $("interestTaxPill").textContent = `Tax on interest: ${moneyFormatterCents.format(ownInterestTax)}`;
+      $("deductionPill").textContent = `Deduction benefit: ${moneyFormatterCents.format(deductionBenefit)}`;
+
+      const hero = $("breakevenTax");
+      const sub = $("breakevenSub");
+
+      if (days <= 0) {
+        hero.textContent = "no deferral";
+        sub.textContent = "The accountant payment date must be later than the self-lodgement payment date.";
+      } else if (afterTaxInterestFactor <= 0 && netAccountantCost > 0) {
+        hero.textContent = "not possible";
+        sub.textContent = "With a zero rate or 100% tax on interest, the deferral cannot cover the accountant fee.";
+      } else if (netAccountantCost <= 0) {
+        hero.textContent = moneyFormatter.format(0);
+        sub.textContent = "The accountant already pays for itself before deferral due to the deduction or extra savings.";
+      } else {
+        hero.textContent = moneyFormatter.format(breakeven);
+        sub.textContent = `You need tax payable of about ${moneyFormatter.format(breakeven)} or more.`;
+      }
+
+      const verdict = $("verdict");
+      const ownNetEffectEl = $("ownNetEffect");
+      const ownNetText = $("ownNetText");
+
+      verdict.classList.remove("good", "bad", "neutral");
+
+      if (days <= 0 || afterTaxInterestFactor <= 0 || ownTax <= 0) {
+        verdict.classList.add("neutral");
+        ownNetEffectEl.textContent = moneyFormatterCents.format(ownNetEffect);
+        ownNetText.textContent = "Check the dates, deposit rate, and tax payable amount.";
+      } else if (ownNetEffect > 0.005) {
+        verdict.classList.add("good");
+        ownNetEffectEl.textContent = `gain ${moneyFormatterCents.format(ownNetEffect)}`;
+        ownNetText.textContent = `With tax payable of ${moneyFormatter.format(ownTax)}, using an accountant gives a positive cash-flow effect.`;
+      } else if (ownNetEffect < -0.005) {
+        verdict.classList.add("bad");
+        ownNetEffectEl.textContent = `loss ${moneyFormatterCents.format(Math.abs(ownNetEffect))}`;
+        ownNetText.textContent = `With tax payable of ${moneyFormatter.format(ownTax)}, deferral interest does not cover the net accountant cost.`;
+      } else {
+        verdict.classList.add("neutral");
+        ownNetEffectEl.textContent = "near zero";
+        ownNetText.textContent = "Your tax payable is approximately at the break-even point.";
+      }
+
+      const methodText = method === "daily" ? "(1 + rate / days_in_year) ^ deferred_days - 1" : "rate × deferred_days / days_in_year";
+      $("formulaBox").textContent =
+`period_rate = ${methodText}
+after_tax_period_rate = period_rate × (1 - tax_on_interest_rate)
+
+net_accountant_cost = accountant_fee
+                    - accountant_fee × deduction_rate
+                    + extra_costs
+                    - extra_savings
+
+breakeven_tax_payable = net_accountant_cost / after_tax_period_rate
+
+your_net_effect = your_tax_payable × after_tax_period_rate
+                - net_accountant_cost`;
+    }
+
+    function applyPreset() {
+      const selected = $("preset").value;
+      const preset = presets[selected];
+      if (!preset) {
+        calculate();
+        return;
+      }
+      $("selfDate").value = preset.selfDate;
+      $("agentDate").value = preset.agentDate;
+      calculate();
+    }
+
+    function resetDefaults() {
+      $("preset").value = "june";
+      $("accountantFee").value = "200";
+      $("interestRate").value = "4";
+      $("selfDate").value = "2026-11-23";
+      $("agentDate").value = "2027-06-07";
+      $("interestMethod").value = "simple";
+      $("dayBasis").value = "365";
+      $("interestTaxRate").value = "0";
+      $("deductionRate").value = "0";
+      $("extraSavings").value = "0";
+      $("extraCosts").value = "0";
+      $("ownTax").value = "10000";
+      calculate();
+    }
+
+    async function copyResult() {
+      const text = [
+        "Accountant break-even calculator",
+        `Tax payable breakeven: ${$("breakevenTax").textContent}`,
+        `Deferred days: ${$("deferDays").textContent}`,
+        `Effective period rate: ${$("periodRate").textContent}`,
+        `Net accountant cost: ${$("netAccountantCost").textContent}`,
+        `My result: ${$("ownNetEffect").textContent}`
+      ].join("\n");
+
+      try {
+        await navigator.clipboard.writeText(text);
+        const btn = $("copyBtn");
+        const old = btn.textContent;
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = old; }, 1100);
+      } catch (error) {
+        alert(text);
+      }
+    }
+
+    ids.forEach((id) => {
+      $(id).addEventListener(id === "preset" ? "change" : "input", id === "preset" ? applyPreset : calculate);
+      if (["selfDate", "agentDate", "interestMethod", "dayBasis"].includes(id)) {
+        $(id).addEventListener("change", calculate);
+      }
+    });
+
+    $("resetBtn").addEventListener("click", resetDefaults);
+    $("copyBtn").addEventListener("click", copyResult);
+
+    calculate();
+  </script>
+</body>
+</html>
