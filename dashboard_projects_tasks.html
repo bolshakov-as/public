@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Дашборд проектов</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f4f6;--surface:#fff;--ink:#17202b;--mute:#5b6978;--line:#dbe1e7;--accent:#0f6e66;--on-accent:#fff;
+--active:#1f8a5b;--waiting:#b7791f;--paused:#6b7a90;--backlog:#8d97a5;--done:#0f6e66;--cancelled:#a1505a;
+--high:#c2410c;--med:#b7791f;--low:#8d97a5;--over:#b42318;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11171d;--surface:#1a222b;--ink:#e8edf2;--mute:#9aa7b5;--line:#2b3541;--accent:#4fc3b5;--on-accent:#06201d;
+--active:#3fbf86;--waiting:#e0a43a;--paused:#8fa0b8;--backlog:#7d8896;--done:#4fc3b5;--cancelled:#cf7a85;--high:#f0834f;--med:#e0a43a;--low:#7d8896;--over:#ff7b6e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11171d;--surface:#1a222b;--ink:#e8edf2;--mute:#9aa7b5;--line:#2b3541;--accent:#4fc3b5;--on-accent:#06201d;
+--active:#3fbf86;--waiting:#e0a43a;--paused:#8fa0b8;--backlog:#7d8896;--done:#4fc3b5;--cancelled:#cf7a85;--high:#f0834f;--med:#e0a43a;--low:#7d8896;--over:#ff7b6e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:14px}
+h1{font-size:24px;font-weight:600;margin:0;letter-spacing:-.01em}
+.meta{color:var(--mute);font-size:13px}
+details.box{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:16px}
+details.box>summary{cursor:pointer;padding:10px 14px;font-weight:500}
+.inbody{padding:0 14px 14px}
+textarea{width:100%;min-height:150px;resize:vertical;font:12.5px/1.45 ui-monospace,Consolas,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button,input[type=search]{font:inherit}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:500}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.err{color:var(--over);font-size:14px;margin:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.panel h2{font-size:15px;font-weight:600;margin:0 0 10px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
+.bar i{display:block;min-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:var(--mute)}
+.legend b{color:var(--ink);font-weight:600}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.cols{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:860px){.cols{grid-template-columns:2fr 1fr}.cols .panel{margin:0}}
+.dl{list-style:none;margin:0;padding:0}
+.dl li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.dl li:first-child{border-top:0;padding-top:0}
+.dl small{display:block;color:var(--mute);font-size:12px}
+.when{white-space:nowrap;text-align:right;font-size:13px;color:var(--mute)}
+.when.over{color:var(--over);font-weight:600}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 6px}
+input[type=search]{flex:1 1 200px;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--mute);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer}
+.chip[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.chip .sw{margin-right:5px}
+.area{margin-top:22px}
+.area h2{font-size:17px;font-weight:600;margin:0 0 10px}
+.area h2 span{color:var(--mute);font-weight:400;font-size:14px;margin-left:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--low);border-radius:8px;padding:12px 14px;min-width:0}
+.card.closed{opacity:.62}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.name{font-weight:500;overflow-wrap:anywhere}
+.id{color:var(--mute);font-size:12px;margin-right:6px;font-weight:400}
+.pill{flex:none;font-size:12px;border-radius:999px;padding:2px 9px;color:#fff;white-space:nowrap}
+.facts{color:var(--mute);font-size:13px;margin-top:6px;display:flex;flex-wrap:wrap;gap:2px 12px}
+.facts .over{color:var(--over);font-weight:600}
+.wait{font-size:13px;margin-top:8px;padding:6px 9px;background:var(--bg);border-radius:6px}
+.prog{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--mute)}
+.prog div{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--done)}
+.card details{margin-top:8px}
+.card summary{cursor:pointer;font-size:13px;color:var(--mute)}
+.acts{list-style:none;margin:6px 0 0;padding:0;font-size:13.5px}
+.acts li{display:flex;gap:8px;padding:4px 0;align-items:baseline}
+.acts .sw{flex:none}
+.acts s{color:var(--mute)}
+.acts small{color:var(--mute);margin-left:auto;white-space:nowrap}
+.empty{color:var(--mute);padding:28px 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Проекты и задачи</h1>
+    <span class="meta" id="stamp"></span>
+  </header>
+
+  <details class="box" id="inp" open>
+    <summary>Данные (JSON)</summary>
+    <div class="inbody">
+      <textarea id="json" spellcheck="false" placeholder='Вставьте JSON из чата, например: {"projects":[{"id":"P-1","name":"Проект","status":"Active","actions":[]}]}'></textarea>
+      <div class="row">
+        <button class="btn primary" id="go" type="button">Обновить дашборд</button>
+        <button class="btn" id="clear" type="button">Очистить</button>
+        <p class="err" id="err" role="alert"></p>
+      </div>
+    </div>
+  </details>
+
+  <main id="out"><p class="empty">Вставьте JSON и нажмите «Обновить дашборд».</p></main>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const KEY = 'task-dashboard-json-v1';
+const CLOSED = new Set(['Done', 'Cancelled', 'Archived']);
+const ORDER = ['Active', 'Waiting', 'Paused', 'Backlog', 'Done', 'Cancelled', 'Archived'];
+const RU = {Active:'В работе', Waiting:'Ожидание', Paused:'Пауза', Backlog:'Бэклог', Done:'Выполнено', Cancelled:'Отменено', Archived:'Архив',
+  'Not Started':'Не начато', 'In Progress':'В процессе', Blocked:'Заблокировано'};
+const COL = {Active:'active', Waiting:'waiting', Paused:'paused', Backlog:'backlog', Done:'done', Cancelled:'cancelled', Archived:'cancelled',
+  'Not Started':'backlog', 'In Progress':'active', Blocked:'over'};
+const PRI = {High:['Высокий','high',0], Medium:['Средний','med',1], Low:['Низкий','low',2]};
+const lbl = s => RU[s] || s || 'без статуса';
+const col = s => `var(--${COL[s] || 'paused'})`;
+
+let DATA = null, off = new Set(), query = '';
+
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in props || {}) {
+    const v = props[k];
+    if (k === 'class') e.className = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on')) e[k] = v;
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+const dayDiff = s => Math.round((new Date(s + 'T00:00:00') - new Date(todayStr() + 'T00:00:00')) / 864e5);
+const fmtDate = s => new Date(s + 'T00:00:00').toLocaleDateString('ru-RU', {day:'numeric', month:'short', year:'numeric'});
+const rel = n => n < 0 ? `просрочено на ${-n} дн.` : n === 0 ? 'сегодня' : `через ${n} дн.`;
+const isOpen = x => !CLOSED.has(x.status) && x.archived !== 'Yes';
+
+function parse(text) {
+  const d = JSON.parse(text), items = [];
+  const take = arr => {
+    for (const x of arr || []) {
+      if (!x || typeof x !== 'object') continue;
+      items.push(x);
+      if (Array.isArray(x.actions)) take(x.actions.map(a => ({project_id: x.id, ...a})));
+    }
+  };
+  if (Array.isArray(d)) take(d); else { take(d.items); take(d.projects); take(d.actions); }
+  const seen = new Set(), P = [], A = [];
+  for (const x of items) {
+    const id = String(x.id || '');
+    if (seen.has(id)) continue;
+    seen.add(id);
+    if (/^P-\d+$/.test(id)) P.push(x); else if (/^A-\d+$/.test(id)) A.push(x);
+  }
+  if (!P.length) throw new Error('В JSON нет проектов (записи с id вида P-1).');
+  return {P, A: A.filter(a => a.archived !== 'Yes')};
+}
+
+function actionsOf(id) { return DATA.A.filter(a => a.project_id === id); }
+
+function render() {
+  const out = $('#out');
+  out.replaceChildren();
+  if (!DATA) { out.append(h('p', {class:'empty'}, 'Вставьте JSON и нажмите «Обновить дашборд».')); return; }
+  const P = DATA.P.filter(p => p.status !== 'Archived');
+
+  // Распределение по статусам
+  const counts = {};
+  P.forEach(p => counts[p.status] = (counts[p.status] || 0) + 1);
+  const sts = Object.keys(counts).sort((a, b) => (ORDER.indexOf(a) + 99) % 99 - (ORDER.indexOf(b) + 99) % 99);
+  const bar = h('div', {class:'bar', role:'img', 'aria-label':'Распределение проектов по статусам'},
+    sts.map(s => h('i', {style:`flex:${counts[s]};background:${col(s)}`, title:`${lbl(s)}: ${counts[s]}`})));
+  const legend = h('div', {class:'legend'}, sts.map(s =>
+    h('span', {}, h('span', {class:'sw', style:`background:${col(s)}`}), lbl(s) + ' ', h('b', {}, counts[s]))));
+
+  const openActs = DATA.A.filter(isOpen);
+  const overdue = [...P.filter(isOpen), ...openActs].filter(x => x.due_date && dayDiff(x.due_date) < 0).length;
+  const summary = h('section', {class:'panel'},
+    h('h2', {}, `Проектов: ${P.length}. Открытых задач: ${openActs.length}` + (overdue ? '. ' : '')),
+    overdue ? h('p', {class:'err', style:'margin:-4px 0 10px'}, `Просрочено сроков: ${overdue}`) : null,
+    bar, legend);
+
+  // Ближайшие сроки
+  const dl = [
+    ...P.filter(isOpen).filter(p => p.due_date).map(p => ({due:p.due_date, name:p.name, sub:'Проект'})),
+    ...openActs.filter(a => a.due_date).map(a => ({due:a.due_date, name:a.name, sub:'Задача' + (a.project ? ' · ' + a.project : '')})),
+  ].sort((a, b) => a.due.localeCompare(b.due)).slice(0, 8);
+  const deadlines = h('section', {class:'panel'}, h('h2', {}, 'Ближайшие сроки'),
+    dl.length ? h('ul', {class:'dl'}, dl.map(x => {
+      const n = dayDiff(x.due);
+      return h('li', {}, h('div', {}, x.name, h('small', {}, x.sub)),
+        h('div', {class:'when' + (n < 0 ? ' over' : '')}, fmtDate(x.due), h('small', {}, rel(n))));
+    })) : h('p', {class:'meta', style:'margin:0'}, 'Сроков нет.'));
+  out.append(h('div', {class:'cols'}, summary, deadlines));
+
+  // Фильтры
+  const q = query.trim().toLowerCase();
+  const tools = h('div', {class:'tools'},
+    h('input', {type:'search', placeholder:'Поиск по проектам и задачам', value:query, 'aria-label':'Поиск',
+      oninput: e => { query = e.target.value; renderBoard(); }}),
+    sts.map(s => h('button', {class:'chip', type:'button', 'aria-pressed':String(!off.has(s)),
+      onclick: e => { off.has(s) ? off.delete(s) : off.add(s); e.currentTarget.setAttribute('aria-pressed', String(!off.has(s))); renderBoard(); }},
+      h('span', {class:'sw', style:`background:${col(s)}`}), `${lbl(s)} ${counts[s]}`)));
+  out.append(tools, h('div', {id:'board'}));
+  renderBoard();
+}
+
+function renderBoard() {
+  const board = $('#board');
+  if (!board) return;
+  board.replaceChildren();
+  const q = query.trim().toLowerCase();
+  const list = DATA.P.filter(p => p.status !== 'Archived' && !off.has(p.status)).filter(p => !q ||
+    [p.name, p.area, p.waiting_for, p.owner, ...actionsOf(p.id).map(a => a.name)].join(' ').toLowerCase().includes(q));
+  if (!list.length) { board.append(h('p', {class:'empty'}, 'Нет проектов под выбранные фильтры.')); return; }
+  const byArea = {};
+  list.forEach(p => (byArea[p.area || 'Без области'] ||= []).push(p));
+  const areas = Object.keys(byArea).sort((a, b) =>
+    byArea[b].filter(isOpen).length - byArea[a].filter(isOpen).length || a.localeCompare(b, 'ru'));
+  for (const area of areas) {
+    const ps = byArea[area].sort((a, b) =>
+      (PRI[a.priority]?.[2] ?? 3) - (PRI[b.priority]?.[2] ?? 3) ||
+      (a.due_date || '9').localeCompare(b.due_date || '9') || a.name.localeCompare(b.name, 'ru'));
+    board.append(h('section', {class:'area'},
+      h('h2', {}, area, h('span', {}, ps.length)),
+      h('div', {class:'grid'}, ps.map(card))));
+  }
+}
+
+function card(p) {
+  const acts = actionsOf(p.id);
+  const live = acts.filter(a => a.status !== 'Cancelled');
+  const done = live.filter(a => a.status === 'Done').length;
+  const pr = PRI[p.priority];
+  const n = p.due_date ? dayDiff(p.due_date) : null;
+  return h('article', {class:'card' + (isOpen(p) ? '' : ' closed'), style:`border-left-color:var(--${pr ? pr[1] : 'low'})`},
+    h('div', {class:'top'},
+      h('div', {class:'name'}, h('span', {class:'id'}, p.id), p.name),
+      h('span', {class:'pill', style:`background:${col(p.status)}`}, lbl(p.status))),
+    h('div', {class:'facts'},
+      pr ? h('span', {}, 'Приоритет: ' + pr[0].toLowerCase()) : null,
+      p.owner ? h('span', {}, p.owner) : null,
+      p.due_date ? h('span', {class: n < 0 && isOpen(p) ? 'over' : ''}, 'Срок: ' + fmtDate(p.due_date) + (isOpen(p) ? ` (${rel(n)})` : '')) : null),
+    p.waiting_for ? h('div', {class:'wait'}, 'Ждём: ' + p.waiting_for) : null,
+    live.length ? h('div', {class:'prog'}, h('div', {}, h('i', {style:`width:${Math.round(done / live.length * 100)}%`})), `${done}/${live.length}`) : null,
+    acts.length ? h('details', {}, h('summary', {}, `Задачи (${acts.length})`),
+      h('ul', {class:'acts'}, acts.map(a => h('li', {},
+        h('span', {class:'sw', style:`background:${col(a.status)}`, title:lbl(a.status)}),
+        a.status === 'Done' || a.status === 'Cancelled' ? h('s', {}, a.name) : a.name,
+        (a.due_date || a.executor) ? h('small', {}, [a.executor, a.due_date && fmtDate(a.due_date)].filter(Boolean).join(' · ')) : null)))) : null);
+}
+
+function save(text) { try { localStorage.setItem(KEY, JSON.stringify({text, at: Date.now()})); } catch (e) {} }
+function stamp(at) { $('#stamp').textContent = at ? 'Обновлено: ' + new Date(at).toLocaleString('ru-RU') : ''; }
+
+function load(text, at) {
+  try {
+    DATA = parse(text);
+    off = new Set(['Done', 'Cancelled', 'Archived']);
+    $('#err').textContent = '';
+    stamp(at);
+    render();
+    return true;
+  } catch (e) {
+    $('#err').textContent = e instanceof SyntaxError
+      ? 'Не удалось разобрать JSON: проверьте, что вставлен весь текст целиком.' : e.message;
+    return false;
+  }
+}
+
+$('#go').onclick = () => {
+  const text = $('#json').value.trim();
+  if (!text) { $('#err').textContent = 'Поле пустое: вставьте JSON.'; return; }
+  const at = Date.now();
+  if (load(text, at)) { save(text); $('#inp').open = false; }
+};
+$('#clear').onclick = () => {
+  $('#json').value = ''; DATA = null; $('#err').textContent = ''; stamp(0); render();
+  try { localStorage.removeItem(KEY); } catch (e) {}
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (saved && saved.text) { $('#json').value = saved.text; if (load(saved.text, saved.at)) $('#inp').open = false; }
+} catch (e) {}
+</script>
+</body>
+</html>
